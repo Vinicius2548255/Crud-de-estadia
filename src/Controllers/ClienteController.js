@@ -1,48 +1,71 @@
-let service = require("../service/clienteService");
+const clientes = []; // Exemplo de array em memória (poderia ser banco de dados)
 
-let listar = async (req, res, next) => {
-  try {
-    let clientes = await service.listarClientes();
-    res.json(clientes);
-  } catch (err) {
-    next(err);
-  }
+// Listar todos os clientes
+exports.listar = (req, res) => {
+  res.status(200).json(clientes);
 };
 
-let buscar = async (req, res, next) => {
-  try {
-    let cliente = await service.buscarClientePorId(Number(req.params.id));
-    res.json(cliente);
-  } catch (err) {
-    next(err);
+// Buscar cliente por ID
+exports.buscar = (req, res) => {
+  const { id } = req.params;
+  const cliente = clientes.find(c => c.id == id);
+
+  if (!cliente) {
+    return res.status(404).json({ mensagem: "Cliente não encontrado" });
   }
+
+  res.status(200).json(cliente);
 };
 
-let criar = async (req, res, next) => {
-  try {
-    let cliente = await service.criarCliente(req.body);
-    res.status(201).json(cliente);
-  } catch (err) {
-    next(err);
+// Criar novo cliente
+exports.criar = (req, res) => {
+  const { nome, cpf, telefone, email } = req.body;
+
+  if (!nome || !cpf) {
+    return res.status(400).json({ mensagem: "Nome e CPF são obrigatórios" });
   }
+
+  const novoCliente = {
+    id: clientes.length + 1,
+    nome,
+    cpf,
+    telefone,
+    email
+  };
+
+  clientes.push(novoCliente);
+
+  res.status(201).json({ mensagem: "Cliente criado com sucesso", cliente: novoCliente });
 };
 
-let atualizar = async (req, res, next) => {
-  try {
-    let cliente = await service.atualizarCliente(Number(req.params.id), req.body);
-    res.json(cliente);
-  } catch (err) {
-    next(err);
+// Atualizar cliente existente
+exports.atualizar = (req, res) => {
+  const { id } = req.params;
+  const { nome, cpf, telefone, email } = req.body;
+
+  const cliente = clientes.find(c => c.id == id);
+
+  if (!cliente) {
+    return res.status(404).json({ mensagem: "Cliente não encontrado" });
   }
+
+  cliente.nome = nome || cliente.nome;
+  cliente.cpf = cpf || cliente.cpf;
+  cliente.telefone = telefone || cliente.telefone;
+  cliente.email = email || cliente.email;
+
+  res.status(200).json({ mensagem: "Cliente atualizado com sucesso", cliente });
 };
 
-let remover = async (req, res, next) => {
-  try {
-    await service.deletarCliente(Number(req.params.id));
-    res.status(204).end();
-  } catch (err) {
-    next(err);
-  }
-};
+// Remover cliente
+exports.remover = (req, res) => {
+  const { id } = req.params;
+  const index = clientes.findIndex(c => c.id == id);
 
-module.exports = { listar, buscar, criar, atualizar, remover };
+  if (index === -1) {
+    return res.status(404).json({ mensagem: "Cliente não encontrado" });
+  }
+
+  clientes.splice(index, 1);
+  res.status(200).json({ mensagem: "Cliente removido com sucesso" });
+};
