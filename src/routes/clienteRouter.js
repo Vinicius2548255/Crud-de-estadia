@@ -3,10 +3,11 @@ let controller = require("../controller/clienteController");
 
 let router = express.Router();
 
-router.get("/", controller.listar);
-router.get("/:id", controller.buscar);
-router.post("/", controller.criar);
-router.put("/:id", controller.atualizar);
-router.delete("/:id", controller.remover);
+// Rotas
+router.get("/", controller.listar);       // Listar todos
+router.get("/:id", controller.buscar);    // Buscar um cliente por ID
+router.post("/", controller.criar);       // Criar novo cliente
+router.put("/:id", controller.atualizar); // Atualizar cliente existente
+router.delete("/:id", controller.remover);// Remover cliente
 
 module.exports = router;

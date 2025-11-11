@@ -1,5 +1,6 @@
 let service = require("../service/relatorioService");
 
+// Gera relatório aplicando filtros (clienteId, mês e ano)
 let gerar = async (req, res, next) => {
   try {
     let filtros = {
@@ -9,9 +10,10 @@ let gerar = async (req, res, next) => {
     };
 
     let relatorio = await service.gerarRelatorio(filtros);
-    res.json(relatorio);
+    res.status(200).json(relatorio);
   } catch (err) {
-    next(err);
+    console.error(err);
+    res.status(500).json({ mensagem: "Erro ao gerar relatório", erro: err.message });
   }
 };
 

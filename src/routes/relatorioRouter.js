@@ -3,7 +3,7 @@ let controller = require("../controller/relatorioController");
 
 let router = express.Router();
 
-// Exemplo: /relatorios/estadias?clienteId=1&mes=10&ano=2025
-router.get("/estadias", controller.gerar);
+// Rota GET para gerar o relatório com filtros (cliente, mês, ano)
+router.get("/", controller.gerar);
 
 module.exports = router;
